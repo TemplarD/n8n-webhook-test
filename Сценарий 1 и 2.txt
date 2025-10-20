@@ -1,0 +1,24 @@
+Сценарий 1 - с полем product (должен создать лид):
+
+bash
+curl -X POST http://localhost:5678/webhook-test/a8f7be6a-8287-47ee-87c9-02f52d961e68 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Иван Петров",
+    "phone": "+7 900 000-00-00",
+    "email": "ivan@example.com",
+    "product": "belts",
+    "comment": "Нужны приводные ремни"
+  }'
+  
+Сценарий 2 - без поля product (должен в Telegram):
+
+bash
+curl -X POST http://localhost:5678/webhook-test/a8f7be6a-8287-47ee-87c9-02f52d961e68 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Петр Сидоров", 
+    "phone": "+7 900 111-11-11",
+    "email": "petr@example.com",
+    "comment": "Просто консультация"
+  }'

@@ -1,0 +1,153 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://{{ BITRIX_WEBHOOK_URL }}/crm.lead.add",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"fields\": {\n    \"TITLE\": \"Лид от {{ $json.body.name }}\",\n    \"NAME\": \"{{ $json.body.name }}\",\n    \"PHONE\": [{\"VALUE\": \"{{ $json.body.phone }}\", \"VALUE_TYPE\": \"WORK\"}],\n    \"EMAIL\": [{\"VALUE\": \"{{ $json.body.email }}\", \"VALUE_TYPE\": \"WORK\"}],\n    \"SOURCE_DESCRIPTION\": \"Продукт: {{ $json.body.product }}\",\n    \"COMMENTS\": \"{{ $json.body.comment }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "d6edcae2-b027-498b-9e52-9480673aaf07",
+      "name": "HTTP Request Bitrix24"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/{{BOT_TOKEN}}/sendMessage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{chat_id}}\",\n  \"text\": \"❌ Получена заявка без указания продукта!\\nИмя: {{ $json.body.name }}\\nТелефон: {{ $json.body.phone }}\\nEmail: {{ $json.body.email }}\\nComment: {{ $json.body.comment }}\",\n  \"parse_mode\": \"Markdown\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        128
+      ],
+      "id": "2029796a-5de8-467c-b25e-464dcef49ad2",
+      "name": "HTTP Request Telegram"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a2c65ab9-136c-44ed-9f03-47ecadd8cfd1",
+              "leftValue": "={{ $json.body.product }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        32
+      ],
+      "id": "9fcdc03e-f75c-4086-b81c-69095066d2e9",
+      "name": "If product exists"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a8f7be6a-8287-47ee-87c9-02f52d961e68",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "193ea729-5569-4e7d-ae3b-c96190e022cc",
+      "name": "Webhook post event",
+      "webhookId": "a8f7be6a-8287-47ee-87c9-02f52d961e68"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If product exists": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Bitrix24",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook post event": {
+      "main": [
+        [
+          {
+            "node": "If product exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "58d12926-eef2-4b3e-a9cb-6c60af9e9402",
+  "meta": {
+    "instanceId": "560efed27afab8c31dbbcd5359b8f522bb175bb68ffdaa31eed32422aa793456"
+  },
+  "id": "M4BoAy11SFCTgvft",
+  "tags": []
+}
